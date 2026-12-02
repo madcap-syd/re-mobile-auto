@@ -39,3 +39,44 @@ python3 main.py target.apk
     * Анализ вредоносного ПО  
     ️* Валидация RASP-защит
     * Обход SSL Pinning
+
+---
+
+## 🦋 Flutter APK Analysis
+
+Автоматический анализ Flutter APK с извлечением крипто-компонентов.
+
+### Возможности
+
+- **Dart Kernel Analysis**: Извлечение hardcoded ключей/IV из `kernel_blob.bin`
+- **Java/Kotlin Dex Analysis**: Декомпиляция `.dex` через jadx, извлечение signed byte массивов
+- **Native SO Analysis**: Парсинг `.so` файлов, извлечение unsigned данных из `.rodata`
+- **Автоматическая семантика**: Правильная обработка signed/unsigned для каждого языка
+- **Flag Decryption**: Сборка ключа/IV и расшифровка флага
+
+### Использование
+
+\`\`\`bash
+python3 modules/flutter_crypto_extractor.py <apk_path> [-o output_dir]
+\`\`\`
+
+### Пример
+
+\`\`\`bash
+python3 modules/flutter_crypto_extractor.py \
+  workspaces/jigsaw/mobile_jigsaw/Jigsaw.apk \
+  -o workspaces/jigsaw/analysis
+\`\`\`
+
+### Writeup: HTB Jigsaw
+
+Полный разбор задачи HTB Jigsaw с объяснением signed/unsigned семантики:  
+📖 [HTB Jigsaw Writeup](writeups/HTB_Jigsaw_Writeup.md)
+
+### Ключевые концепции
+
+| Язык | Тип | Диапазон | Операции |
+|------|-----|----------|----------|
+| Dart | `int` | 0-255 | Unsigned bitwise |
+| Java | `byte` | -128-127 | Signed bitwise |
+| C | `uint8_t` | 0-255 | Unsigned bitwise |
