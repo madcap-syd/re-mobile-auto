@@ -57,6 +57,32 @@ def analyze_apk(apk_path: Path, output_dir: Path):
                 console.print("[yellow][!][/yellow] Interesting patterns found! Check the JSON report.")
             else:
                 console.print("[dim][*][/dim] No obvious secrets found in Java code.")
+            
+            # --- КЛАССИФИКАЦИЯ APK И СПЕЦИАЛИЗИРОВАННЫЙ АНАЛИЗ ---
+            console.print("[*] Classifying APK type...")
+            from core.apk_classifier import classify_apk
+            apk_type_info = classify_apk(unpacked_dir, jadx_out)
+            intel["apk_type"] = apk_type_info
+            
+            if apk_type_info["type"] == "flutter":
+                console.print("[cyan][*][/cyan] Running Flutter crypto extractor...")
+                try:
+                    from modules.flutter_crypto_extractor import FlutterAPKAnalyzer
+                    analyzer = FlutterAPKAnalyzer(str(apk_path), str(target_report_dir / "flutter_analysis"))
+                    flutter_result = analyzer.analyze()
+                    intel["flutter_analysis"] = flutter_result
+                except Exception as e:
+                    console.print(f"[red][ERROR][/red] Flutter analysis failed: {e}")
+            
+            elif apk_type_info["type"] == "obfuscated":
+                console.print("[cyan][*][/cyan] Running obfuscated crypto extractor...")
+                try:
+                    from modules.obfuscated_crypto_extractor import ObfuscatedCryptoExtractor
+                    extractor = ObfuscatedCryptoExtractor(str(apk_path), str(target_report_dir / "obfuscated_analysis"))
+                    obf_result = extractor.analyze()
+                    intel["obfuscated_analysis"] = obf_result
+                except Exception as e:
+                    console.print(f"[red][ERROR][/red] Obfuscated analysis failed: {e}")
                 
     except Exception as e:
         console.print(f"[red][ERROR][/red] Advanced unpacking failed: {e}")
