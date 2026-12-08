@@ -141,6 +141,21 @@ def analyze_apk(apk_path: Path, output_dir: Path):
     except Exception as e:
         console.print(f"[red][ERROR][/red] Report generation failed: {e}")
 
+    # 9. Professional MASVS findings (storage + network) -> unified report
+    try:
+        from core.finding import FindingReport
+        from core.storage_analyzer import StorageAnalyzer
+        from core.network_analyzer import NetworkAnalyzer
+        from core.report_generator import generate_findings_report
+        _decoded = locals().get("apktool_out") or unpacked_dir
+        fr = FindingReport(target=str(target_name))
+        fr.extend(StorageAnalyzer(str(_decoded)).run().findings)
+        fr.extend(NetworkAnalyzer(str(_decoded)).run().findings)
+        _paths = generate_findings_report(fr, target_report_dir)
+        console.print(f"[green][+][/green] MASVS findings: {_paths['md']} ({len(fr.findings)} findings)")
+    except Exception as e:
+        console.print(f"[red][ERROR][/red] Findings analysis failed: {e}")
+
     return True
 
 if __name__ == "__main__":

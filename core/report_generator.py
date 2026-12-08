@@ -110,3 +110,42 @@ def generate_html_report(intel: dict, report_dir: Path):
         f.write(html)
     
     return report_file
+
+
+def generate_findings_report(report, report_dir):
+    """Professional MASVS finding-based report (JSON + MD + HTML).
+    Pentest-pivot bridge from core.finding.FindingReport.
+    Appended; does NOT modify generate_html_report above."""
+    import html as _html
+    from pathlib import Path as _P
+    rd = _P(report_dir); rd.mkdir(parents=True, exist_ok=True)
+    jp = report.to_json(str(rd / "findings.json"))
+    mp = report.to_markdown(str(rd / "findings.md"))
+    sev_color = {"Critical": "#d16969", "High": "#ce9178", "Medium": "#dcdcaa",
+                 "Low": "#4ec9b0", "Info": "#569cd6"}
+    rows = []
+    for i, f in enumerate(report.findings, 1):
+        badge = "VERIFIED" if f.verified else f.confidence.value.upper()
+        color = sev_color.get(f.severity.value, "#888")
+        p = ['<div class="finding" style="border-left:4px solid %s">' % color,
+             '<h3>%d. [%s] %s <small>%s</small></h3>' % (i, f.severity.value, _html.escape(f.title), badge),
+             '<p><b>MASVS:</b> %s | <b>CWE:</b> %s | <b>Component:</b> <code>%s</code></p>' % (
+                 _html.escape(f.masvs_control or f.category.value),
+                 _html.escape(f.cwe or "N/A"), _html.escape(f.component)),
+             '<p>%s</p>' % _html.escape(f.description)]
+        if f.evidence:    p.append('<pre>%s</pre>' % _html.escape(f.evidence))
+        if f.poc:         p.append('<p><b>PoC:</b></p><pre>%s</pre>' % _html.escape(f.poc))
+        if f.impact:      p.append('<p><b>Impact:</b> %s</p>' % _html.escape(f.impact))
+        if f.remediation: p.append('<p><b>Remediation:</b> %s</p>' % _html.escape(f.remediation))
+        p.append('</div>')
+        rows.append("".join(p))
+    summ = " ".join('<span class="stat">%s: %d</span>' % (k, v) for k, v in report.summary().items())
+    doc = ('<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Findings</title>'
+           '<style>body{font-family:Segoe UI,Arial;background:#1e1e1e;color:#d4d4d4;margin:40px}'
+           'h1{color:#007acc}h3{color:#4ec9b0}.finding{background:#252526;padding:15px;margin:12px 0;border-radius:6px}'
+           'pre{background:#1e1e1e;padding:10px;border-radius:4px;white-space:pre-wrap;color:#ce9178}'
+           '.stat{background:#007acc;color:#fff;padding:6px 12px;border-radius:6px;margin-right:8px}code{color:#ce9178}</style>'
+           '</head><body><h1>Mobile Pentest Findings — %s</h1><p>%s</p>%s</body></html>') % (
+               _html.escape(report.target), summ, "".join(rows))
+    hp = rd / "findings.html"; hp.write_text(doc, encoding="utf-8")
+    return {"json": jp, "md": mp, "html": str(hp)}
