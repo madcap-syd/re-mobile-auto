@@ -67,12 +67,6 @@ python3 modules/flutter_crypto_extractor.py \
   workspaces/jigsaw/mobile_jigsaw/Jigsaw.apk \
   -o workspaces/jigsaw/analysis
 \`\`\`
-
-### Writeup: HTB Jigsaw
-
-Полный разбор задачи HTB Jigsaw с объяснением signed/unsigned семантики:  
-📖 [HTB Jigsaw Writeup](writeups/HTB_Jigsaw_Writeup.md)
-
 ### Ключевые концепции
 
 | Язык | Тип | Диапазон | Операции |
