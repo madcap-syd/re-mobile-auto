@@ -81,6 +81,7 @@ Findings (MASVS, zero-FP):
 4. .NET MAUI = не Java: `Java.use` не работает; работай с IL и native.
 
 ## Appendix A: Full static solver
+```python
 import glob
 import struct
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
@@ -307,3 +308,4 @@ if __name__ == "__main__":
     
     flag = native_final_open(final_key)
     print(f"\n🚩🚩🚩 ФЛАГ: {flag.decode()} 🚩🚩🚩\n")
+```
