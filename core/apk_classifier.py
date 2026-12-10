@@ -99,3 +99,32 @@ def _check_obfuscation(jadx_dir: Path) -> Dict:
         signs["is_obfuscated"] = True
     
     return signs
+
+def _check_dotnet_maui(unpacked_dir: Path) -> Dict:
+    """Detect .NET MAUI / Xamarin applications"""
+    signs = {}
+    
+    # Check for XABA assembly store
+    blob_files = list(unpacked_dir.rglob("libassemblies.*.blob.so"))
+    if blob_files:
+        signs['dotnet_maui'] = True
+        signs['assembly_blob'] = str(blob_files[0].relative_to(unpacked_dir))
+    
+    # Check for AOT compiled DLLs
+    aot_files = list(unpacked_dir.rglob("libaot-*.dll.so"))
+    if aot_files:
+        signs['aot_compiled'] = True
+        signs['aot_count'] = len(aot_files)
+    
+    # Check for Xamarin/Mono runtime
+    mono_files = list(unpacked_dir.rglob("libmonosgen-*.so"))
+    if mono_files:
+        signs['xamarin_runtime'] = True
+    
+    # Check for vault.dat (common in CTF challenges)
+    vault_files = list(unpacked_dir.rglob("vault.dat"))
+    if vault_files:
+        signs['vault_dat'] = True
+        signs['vault_path'] = str(vault_files[0].relative_to(unpacked_dir))
+    
+    return signs
